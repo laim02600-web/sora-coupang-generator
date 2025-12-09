@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쿠팡파트너스 → sora2 광고숏츠 생성기</title>
+
+<style>
+body{
+  margin:0;padding:24px;
+  background:#0a0b16;color:#fff;
+  font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif
+}
+h1{font-size:26px;margin:0}
+p{opacity:.8}
+textarea{
+  width:100%;min-height:140px;
+  padding:14px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.15);
+  background:#050616;color:#fff;
+}
+button{
+  margin-top:14px;
+  padding:14px 28px;
+  border:none;border-radius:999px;
+  background:#ffd24d;color:#091023;
+  font-weight:900;font-size:16px;
+  cursor:pointer
+}
+.block{
+  margin-top:28px;padding:16px;
+  border-radius:14px;
+  background:rgba(255,255,255,.03)
+}
+iframe{
+  width:260px;height:460px;
+  border-radius:12px;border:none;
+  background:#000
+}
+.flex{display:flex;gap:22px;flex-wrap:wrap}
+small{opacity:.7}
+.copy{
+  background:#1d243f;color:#fff;
+  margin-left:8px
+}
+</style>
+</head>
+
+<body>
+
+<h1>📦 쿠팡파트너스 → sora2 광고숏츠 생성기</h1>
+<p>쿠파스 HTML 또는 링크를 넣으면 <b>sora2용 광고숏츠 HTML</b>이 자동 생성됩니다.<br>
+하단 <b>광고영상</b> 표기 + 미리보기 포함</p>
+
+<textarea id="input" placeholder="쿠팡파트너스 HTML 여러 개 넣을 경우 빈 줄로 구분"></textarea>
+
+<button onclick="generate()">🎬 광고숏츠 생성</button>
+
+<div id="result"></div>
+
+<script>
+function parse(html){
+  let img = (html.match(/data-src="([^"]+)"/i)||html.match(/src="([^"]+)"/i)||[])[1]||"";
+  let title = (html.match(/alt="([^"]+)"/i)||html.match(/title="([^"]+)"/i)||[])[1]||"추천 상품";
+  return {img,title};
+}
+
+function soraTemplate(p){
+return `<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<style>
+html,body{margin:0;height:100%;background:#050616}
+.stage{width:1080px;height:1920px;position:relative;margin:auto;
+background:linear-gradient(180deg,#0b0b1a,#0f1530)}
+img{width:78%;position:absolute;left:50%;top:28%;
+transform:translateX(-50%);border-radius:28px;
+box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.title{position:absolute;bottom:36%;left:6%;right:6%;
+font-size:56px;font-weight:800;color:#fff}
+.sub{position:absolute;bottom:18%;left:50%;
+transform:translateX(-50%);width:92%;
+font-size:46px;font-weight:800;text-align:center;
+background:rgba(0,0,0,.35);padding:18px;
+border-radius:14px}
+.cta{position:absolute;bottom:8%;left:50%;
+transform:translateX(-50%);
+background:#ffd24d;color:#091023;
+padding:18px 36px;border-radius:999px;
+font-size:42px;font-weight:900}
+.ad{position:absolute;bottom:2.5%;left:50%;
+transform:translateX(-50%);
+font-size:22px;background:rgba(0,0,0,.45);
+padding:8px 16px;border-radius:10px}
+</style>
+
+<div class="stage">
+<img src="${p.img}">
+<div class="title">${p.title}</div>
+<div class="sub">쿠팡에서 실시간 인기 상품</div>
+<div class="cta">지금 바로 확인 →</div>
+<div class="ad">광고영상</div>
+</div>
+</html>`;
+}
+
+function generate(){
+  const txt=document.getElementById("input").value.trim();
+  if(!txt) return alert("쿠파스 HTML을 입력하세요");
+  const blocks=txt.split(/\n{2,}/);
+  const res=document.getElementById("result");
+  res.innerHTML="";
+  blocks.forEach((b,i)=>{
+    const p=parse(b);
+    const html=soraTemplate(p);
+    const div=document.createElement("div");
+    div.className="block";
+    div.innerHTML=`
+      <b>상품 ${i+1}</b>
+      <div class="flex">
+        <iframe srcdoc="${html.replace(/"/g,'&quot;')}"></iframe>
+        <div style="flex:1">
+          <textarea rows="10">${html}</textarea><br>
+          <button class="copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.value)">HTML 복사</button>
+        </div>
+      </div>
+    `;
+    res.appendChild(div);
+  });
+}
+</script>
+
+</body>
+</html>
